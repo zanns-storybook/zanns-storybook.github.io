@@ -14,7 +14,7 @@ const sources = JSON.parse(fs.readFileSync(path.join(root, 'data/sources.json'),
 const MAX_LINES = 14; // 每段最多幾行，太長就再切
 
 function isBook(line) {
-  return /^第\s*\d+\s*本/.test(line) && line.length <= 40;
+  return /^第\s*\d+\s*本\s*[｜|]/.test(line) && line.length <= 40;
 }
 function isQuest(line) {
   // 例如「1 奈咪的便當外送｜玩具城」、「3-15-6 那些人的身分」
@@ -58,9 +58,9 @@ export function splitDoc(text, src) {
       flush();
       // 有「｜地點」的是任務標題（01 約翰的粉紅花籃｜維多利亞港），
       // 其他編號行是任務裡的小步驟，沿用上一個任務標題當出處
-      // 編號從頭開始（例如 6 之後又出現 1）代表進入一個沒標題的新任務
+      // 編號又從 1 開始（例如 6 之後出現 1）代表進入一個沒標題的新任務
       const n = parseInt(line, 10);
-      if (line.includes('｜') || !quest || n <= lastStep) {
+      if (line.includes("｜") || !quest || (n === 1 && lastStep > 1)) {
         quest = line;
         place = '';
       }
