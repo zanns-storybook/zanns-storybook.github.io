@@ -52,6 +52,7 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
 #go:hover{animation:jelly .5s}
 #go:active{transform:translateY(3px);box-shadow:0 0 0 var(--pink-d)}
 .foot{max-width:760px;margin:8px auto 0;font-size:11px;color:var(--muted);text-align:center}
+.credit{max-width:760px;margin:2px auto 0;text-align:right;font-size:10px;color:var(--muted);opacity:.85}
 .pin{position:relative;margin:16px 0 4px;padding:14px 18px 12px;background:#fff;border:2px solid var(--pink);border-radius:20px;box-shadow:0 4px 0 var(--pink-l);animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
 .pin::before{content:"📌 置頂";position:absolute;top:-13px;left:16px;background:var(--pink);color:#fff;font-size:12px;font-weight:700;padding:1px 10px;border-radius:999px;animation:wiggle 3s ease-in-out infinite}
 .pin p{margin:2px 0}.pin strong{color:var(--pink-d)}
@@ -122,6 +123,7 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
     <button id="go" type="submit">問</button>
   </div>
   <div class="foot" id="foot">載入攻略中…</div>
+  <div class="credit">網頁設計 by 啵啵、樂樂</div>
 </form>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="search.js"></script>
