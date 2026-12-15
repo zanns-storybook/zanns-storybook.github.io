@@ -116,6 +116,8 @@
     for (const [t] of qtoks) qset.set(t, (qset.get(t) || 0) + 1);
     if (!qset.size) return { cleaned, results: [] };
     const hasBigram = [...qset.keys()].some((t) => t[0] === 'b' || t[0] === 'w');
+    const segs = cleaned.split(/\s+/).filter((g) => Array.from(g).length >= 2);
+    const segLen = segs.reduce((a, g) => a + g.length, 0) || 1;
     const k1 = 1.2, b = 0.5;
     const scored = [];
     for (const d of index.docs) {
@@ -131,7 +133,16 @@
         if (t[0] === 'b' || t[0] === 'q' || t[0] === 'w') strong++;
       }
       // 有兩字詞可比時，至少要命中一個兩字組（字或拼音），避免只靠單字湊分
-      if (score > 0 && (strong > 0 || !hasBigram)) scored.push({ score, sec: d.sec });
+      if (score > 0 && (strong > 0 || !hasBigram)) {
+        // 整串關鍵字原封不動出現在內文（忽略空白）時加分，例如「不倒翁能手5」
+        if (segs.length) {
+          const compact = d.compact || (d.compact = normalize(d.sec.text).replace(/\s+/g, ''));
+          let hit = 0;
+          for (const g of segs) if (compact.includes(g)) hit += g.length;
+          score *= 1 + 0.5 * hit / segLen;
+        }
+        scored.push({ score, sec: d.sec });
+      }
     }
     scored.sort((a, b) => b.score - a.score);
     const results = scored.slice(0, limit).map((r) => ({
