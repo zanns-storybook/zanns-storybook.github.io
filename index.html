@@ -61,10 +61,11 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
 .pin .docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:2px dotted var(--line)}
 .pin .docs a{font-size:13px;font-weight:700;padding:4px 14px;border-radius:999px;border:2px solid var(--pink);background:var(--pink-l);color:var(--pink-d);text-decoration:none;transition:transform .15s}
 .pin .docs a:hover{transform:translateY(-2px)}
-#rewards{padding:0;border:3px solid var(--pink);border-radius:20px;max-width:min(94vw,820px);max-height:92vh;overflow:auto;background:#fff}
+#rewards{padding:0;border:3px solid var(--pink);border-radius:20px;max-width:96vw;max-height:96vh;overflow:hidden;background:#fff}
 #rewards::backdrop{background:rgba(91,65,72,.45)}
-#rewards img{display:block;width:100%;height:auto}
-#rewards .close{position:sticky;top:8px;float:right;margin:8px 8px -40px 0;width:32px;height:32px;border-radius:50%;border:2px solid var(--pink);background:#fff;color:var(--pink-d);font-weight:700;cursor:pointer;z-index:1}
+#rewards img{display:block;width:auto;height:auto;max-width:calc(96vw - 6px);max-height:calc(96vh - 6px)}
+#rewards .close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:2px solid var(--pink);background:#fff;color:var(--pink-d);font-weight:700;cursor:pointer;z-index:1}
+.pin .try{font:inherit;font-weight:700;color:var(--pink-d);background:var(--mark);border:0;border-radius:6px;padding:0 6px;cursor:pointer}
 .heart{position:fixed;pointer-events:none;font-size:16px;color:var(--pink);animation:heart 1s ease-out forwards;z-index:9}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes hop{0%{transform:scale(1,1)}20%{transform:scale(1.12,.86)}50%{transform:translateY(-22px) scale(.94,1.08)}80%{transform:scale(1.06,.95)}100%{transform:none}}
@@ -91,11 +92,12 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
     <p><strong>♡ 歡迎提供任務截圖給<a href="https://discord.com/users/520641586179342336" target="_blank" rel="noopener">啵啵</a> ♡</strong></p>
     <p>請大家善用關鍵字提問！</p>
     <p>嚴厲禁止伸手牌 🙅</p>
-    <p><a href="https://bobo-1009.vercel.app/" target="_blank" rel="noopener">🛍 啵啵der紙娃娃商店</a></p>
+    <p>🛍 <a href="https://bobo-1009.vercel.app/" target="_blank" rel="noopener">啵啵der紙娃娃商店</a></p>
     <ul>
       <li><a href="https://docs.google.com/document/d/1rRLlud8iHd8nHgWbZ0VncM8RcWIO1Kv3Hl5Wvh9GrYc/edit?tab=t.vkumdf5guks" target="_blank" rel="noopener">1-07 找回紅色披風</a> 55 等（刀/標/影武）</li>
       <li><a href="https://docs.google.com/document/d/1rRLlud8iHd8nHgWbZ0VncM8RcWIO1Kv3Hl5Wvh9GrYc/edit?tab=t.bko5xsh8bzlv" target="_blank" rel="noopener">3-15-6 那些人的身分</a>（幻影、龍魔、冒險家可以解，不包含重砲）</li>
       <li><a href="https://docs.google.com/document/d/1rRLlud8iHd8nHgWbZ0VncM8RcWIO1Kv3Hl5Wvh9GrYc/edit?tab=t.9qn1gcx0u6fu" target="_blank" rel="noopener">菇菇王國－找回的玉璽</a></li>
+      <li>錯字也搜得到！例如「瑪迦提亞」打成 <button type="button" class="try" data-q="馬加提雅">馬加提雅</button>、<button type="button" class="try" data-q="瑪嘉地雅">瑪嘉地雅</button> 都搜得到內容</li>
       <li>番外篇目前不會出攻略，以效果任務為主！</li>
     </ul>
     <div class="docs">
@@ -130,7 +132,7 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let index = null, sources = [];
 
-  const examples = ['有人知道阿修蕾在哪嗎', '弓手村的赫麗娜的料理食譜，最後一個任務「保管箱的鑰匙」要怎麼接取呢？', '陷入危機的格雷', '馬加提雅城  線索這一環怎麼完成啊'];
+  const examples = ['有人知道阿修蕾在哪嗎', '弓手村的赫麗娜的料理食譜，最後一個任務「保管箱的鑰匙」要怎麼接取呢？', '陷入危機的格雷'];
   for (const e of examples) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = e;
@@ -225,6 +227,7 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
     add('', html);
   }
 
+  document.querySelectorAll('.pin .try').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q)));
   const dlg = $('#rewards');
   $('#rewardsBtn').addEventListener('click', (e) => { if (dlg.showModal) { e.preventDefault(); dlg.showModal(); } });
   dlg.querySelector('.close').onclick = () => dlg.close();
