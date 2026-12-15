@@ -58,6 +58,9 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
 .pin ul{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:2px dotted var(--line)}
 .pin li{margin:3px 0;padding-left:1.6em;text-indent:-1.6em}
 .pin li::before{content:"🎀";margin-right:.4em}
+.pin .docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:2px dotted var(--line)}
+.pin .docs a{font-size:13px;font-weight:700;padding:4px 14px;border-radius:999px;border:2px solid var(--pink);background:var(--pink-l);color:var(--pink-d);text-decoration:none;transition:transform .15s}
+.pin .docs a:hover{transform:translateY(-2px)}
 .heart{position:fixed;pointer-events:none;font-size:16px;color:var(--pink);animation:heart 1s ease-out forwards;z-index:9}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes hop{0%{transform:scale(1,1)}20%{transform:scale(1.12,.86)}50%{transform:translateY(-22px) scale(.94,1.08)}80%{transform:scale(1.06,.95)}100%{transform:none}}
@@ -90,6 +93,10 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
       <li>3-15-6 那些人的身分（幻影、龍魔、冒險家可以解，不包含重砲）</li>
       <li>菇菇王國－找回的玉璽</li>
     </ul>
+    <div class="docs">
+      <a href="https://docs.google.com/document/d/1rRLlud8iHd8nHgWbZ0VncM8RcWIO1Kv3Hl5Wvh9GrYc/edit?tab=t.6q7h7gnjw1ed" target="_blank" rel="noopener">📘 第 1~6 本攻略</a>
+      <a href="https://docs.google.com/document/d/1d6eIA_5bX_N9P175Qd-yL1jiS1qTxEaYd8YRH1Cl4Iw/edit?tab=t.p4uqv9uh6d4g" target="_blank" rel="noopener">📗 第 7~9 本攻略</a>
+    </div>
   </section>
   <div class="msg"><div class="bubble">
     嗨！直接打問題或關鍵字就好，例如：
