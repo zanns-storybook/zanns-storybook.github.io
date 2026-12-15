@@ -3,45 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3d9de">
 <title>楓星故事書小幫手</title>
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#202124;--muted:#5f6368;--line:#e0e3e7;--panel:#f8f9fa;--accent:#1a73e8;--mark:#fde68a;--me:#e8f0fe}
-@media (prefers-color-scheme:dark){:root{--bg:#1f1f1f;--fg:#e8eaed;--muted:#9aa0a6;--line:#3c4043;--panel:#28292c;--accent:#8ab4f8;--mark:#7c5e10;--me:#203047}}
+:root{--pink:#e8a5b4;--pink-d:#c97b8e;--pink-l:#f7dde3;--cream:#fffaf8;--fg:#5b4148;--muted:#a3838b;--line:#f0cdd5;--mark:#ffe08a;--me:#fbe3e8}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;min-height:100vh}
-header{padding:16px 20px;border-bottom:1px solid var(--line)}
-h1{font-size:20px;margin:0;font-weight:600}
-header p{margin:4px 0 0;color:var(--muted);font-size:13px}
-main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:16px 16px 140px}
-.msg{margin:14px 0;display:flex}
-.msg.me{justify-content:flex-end}
-.bubble{max-width:100%;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
-.me .bubble{background:var(--me);border-color:transparent;max-width:85%}
+html{background:#f6e9ea url(img/gingham.jpg) center/cover fixed}
+body{margin:0;font:15px/1.7 "Zen Maru Gothic","M PLUS Rounded 1c","Yuanti TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--fg);min-height:100vh;display:flex;flex-direction:column}
+header{position:relative;width:100%;max-width:760px;margin:78px auto 0;padding:0 16px}
+.title{display:flex;align-items:center;gap:14px;background:rgba(255,250,248,.92);border:2px dashed var(--pink);border-radius:24px;padding:14px 18px 14px 172px;box-shadow:0 6px 0 var(--pink-l);min-height:104px}
+h1{font-size:22px;margin:0;font-weight:700;color:var(--pink-d);letter-spacing:.04em}
+h1 .bow{display:inline-block;animation:wiggle 2.4s ease-in-out infinite}
+header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+#doll{position:absolute;left:24px;bottom:2px;width:146px;height:auto;image-rendering:pixelated;cursor:pointer;transform-origin:50% 100%;animation:floaty 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(201,123,142,.18));user-select:none;-webkit-user-drag:none}
+#doll.hop{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:8px 16px 150px}
+.msg{margin:14px 0;display:flex;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.msg.me{justify-content:flex-end;transform-origin:100% 100%}
+.msg:not(.me){transform-origin:0 100%}
+.bubble{max-width:100%;padding:12px 16px;border-radius:20px;background:var(--cream);border:2px solid var(--line);box-shadow:0 4px 0 rgba(232,165,180,.25)}
+.msg:not(.me) .bubble{border-bottom-left-radius:6px}
+.me .bubble{background:var(--me);border-color:var(--pink);max-width:85%;border-bottom-right-radius:6px}
 .crumb{font-size:12px;color:var(--muted);margin-bottom:4px}
-.crumb b{color:var(--fg);font-weight:600}
+.crumb b{color:var(--pink-d);font-weight:700}
 .body{white-space:pre-wrap;word-break:break-word}
-mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+mark{background:linear-gradient(transparent 45%,var(--mark) 45%);color:inherit;padding:0 1px}
 .src{font-size:12px;margin-top:6px}
-a{color:var(--accent)}
+a{color:var(--pink-d);text-decoration-style:dotted;text-underline-offset:3px}
 details{margin-top:10px}
-summary{cursor:pointer;color:var(--muted);font-size:13px}
-.more{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+summary{cursor:pointer;color:var(--pink-d);font-size:13px}
+details[open] .more{animation:drop .35s ease-out both}
+.more{border-top:2px dotted var(--line);margin-top:10px;padding-top:8px}
 .hint{color:var(--muted);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font:inherit;font-size:13px;padding:4px 12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
-form{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px}
-.bar{max-width:760px;margin:0 auto;display:flex;gap:8px}
-#q{flex:1;font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--fg)}
-#go{font:inherit;padding:0 18px;border:0;border-radius:22px;background:var(--accent);color:#fff;cursor:pointer}
-@media (prefers-color-scheme:dark){#go{color:#202124}}
-.foot{max-width:760px;margin:6px auto 0;font-size:11px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:inherit;font-size:13px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
+.chip:hover{transform:translateY(-3px) rotate(-2deg);background:var(--pink-l);border-color:var(--pink)}
+.chip:active{transform:scale(.94)}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--pink);animation:dot 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:linear-gradient(rgba(255,250,248,0),rgba(255,250,248,.95) 30%)}
+.bar{max-width:760px;margin:0 auto;display:flex;gap:8px;background:#fff;border:2px solid var(--pink);border-radius:999px;padding:5px;box-shadow:0 5px 0 var(--pink-l);transition:box-shadow .25s,transform .25s}
+.bar:focus-within{transform:translateY(-2px);box-shadow:0 7px 0 var(--pink-l),0 0 0 4px rgba(232,165,180,.25)}
+#q{flex:1;min-width:0;font:inherit;padding:8px 14px;border:0;outline:0;background:transparent;color:var(--fg)}
+#q::placeholder{color:#c9aab1}
+#go{font:inherit;font-weight:700;padding:0 22px;border:0;border-radius:999px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 3px 0 var(--pink-d);transition:transform .15s,box-shadow .15s}
+#go:hover{animation:jelly .5s}
+#go:active{transform:translateY(3px);box-shadow:0 0 0 var(--pink-d)}
+.foot{max-width:760px;margin:8px auto 0;font-size:11px;color:var(--muted);text-align:center}
+.heart{position:fixed;pointer-events:none;font-size:16px;color:var(--pink);animation:heart 1s ease-out forwards;z-index:9}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes hop{0%{transform:scale(1,1)}20%{transform:scale(1.12,.86)}50%{transform:translateY(-22px) scale(.94,1.08)}80%{transform:scale(1.06,.95)}100%{transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6) translateY(12px)}100%{opacity:1;transform:none}}
+@keyframes drop{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+@keyframes wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}90%{transform:rotate(-6deg)}}
+@keyframes jelly{0%,100%{transform:scale(1,1)}30%{transform:scale(1.15,.85)}50%{transform:scale(.9,1.1)}70%{transform:scale(1.04,.96)}}
+@keyframes dot{0%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-5px);opacity:1}}
+@keyframes heart{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),-60px) scale(1.2)}}
+@media (max-width:560px){header{margin-top:58px}.title{padding-left:124px;min-height:92px}#doll{width:110px;left:18px}h1{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>楓星故事書小幫手</h1>
-  <p>用中文問攻略裡的問題，打錯字（同音字）也找得到。答案直接從攻略文件裡找出來。</p>
+  <img id="doll" src="img/doll.png" width="183" height="229" alt="紙娃娃" title="點我一下">
+  <div class="title"><div>
+    <h1>楓星故事書小幫手 <span class="bow">🎀</span></h1>
+    <p>用中文問攻略裡的問題，打錯字（同音字）也找得到。答案直接從攻略文件裡找出來。</p>
+  </div></div>
 </header>
 <main id="chat">
   <div class="msg"><div class="bubble">
@@ -90,6 +120,25 @@ form{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px 
     $('#foot').textContent = '攻略載入失敗，請重新整理頁面。';
   }
 
+  const doll = $('#doll');
+  function hop() {
+    doll.classList.remove('hop'); void doll.offsetWidth; doll.classList.add('hop');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = doll.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart'; h.textContent = ['♥', '✿', '♡'][i % 3];
+      h.style.left = (r.left + r.width / 2 + (Math.random() - .5) * 40) + 'px';
+      h.style.top = (r.top + r.height * .3) + 'px';
+      h.style.setProperty('--dx', ((Math.random() - .5) * 60) + 'px');
+      h.style.animationDelay = (i * 0.07) + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1500);
+    }
+  }
+  doll.addEventListener('click', hop);
+  doll.addEventListener('animationend', (e) => { if (e.animationName === 'hop') doll.classList.remove('hop'); });
+
   function render(sec, marks) {
     const chars = Array.from(sec.text);
     let html = '', open = false;
@@ -109,15 +158,22 @@ form{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px 
   function add(cls, html) {
     const d = document.createElement('div');
     d.className = 'msg ' + cls;
-    d.innerHTML = `<div class="bubble">${html}</div>`;
+    const quick = cls === 'me' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    d.innerHTML = `<div class="bubble">${quick ? html : '<span class="typing"><i></i><i></i><i></i></span>'}</div>`;
     chat.appendChild(d);
     d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!quick) setTimeout(() => {
+      d.firstChild.innerHTML = html;
+      d.style.animation = 'none'; void d.offsetWidth; d.style.animation = '';
+      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 450);
   }
 
   function ask(q) {
     q = q.trim();
     if (!q) return;
     add('me', esc(q));
+    hop();
     if (!index) { add('', '攻略還在載入，請稍等一下再問。'); return; }
     const { cleaned, results } = StorySearch.search(index, q, 6);
     if (!results.length) {
