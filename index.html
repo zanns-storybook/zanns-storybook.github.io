@@ -237,6 +237,18 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
   dlg.querySelector('.close').onclick = () => dlg.close();
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   $('#f').addEventListener('submit', (e) => { e.preventDefault(); ask($('#q').value); $('#q').value = ''; });
+  // 到訪統計（免費的 Abacus 計數服務，結果看 /count/）
+  try {
+    const C = 'https://abacus.jasoncameron.dev/hit/zanns-storybook/';
+    if (!localStorage.getItem('zs-visited')) {
+      localStorage.setItem('zs-visited', '1');
+      fetch(C + 'visitors').catch(() => {});
+    }
+    if (!sessionStorage.getItem('zs-session')) {
+      sessionStorage.setItem('zs-session', '1');
+      fetch(C + 'visits').catch(() => {});
+    }
+  } catch (e) {}
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) ask(q0);
 })();

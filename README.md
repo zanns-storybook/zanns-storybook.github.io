@@ -10,3 +10,4 @@
 - 網址加 `?q=問題` 可以直接帶問題，例如 `?q=阿修蕾在哪`，方便貼到群組。
 - `vendor/pinyin-pro.js`：拼音函式庫 pinyin-pro（MIT 授權）。
 - `data/anchors.json`：每一行在 Google Doc 哪個分頁，讓答案能直接連到「該任務」的分頁。由 `tools/anchors.mjs` 從 Docs API 的 JSON 產生；攻略新增分頁後要重跑（沒對到的會連到文件開頭）。
+- 到訪統計：用免費的 [Abacus](https://abacus.jasoncameron.dev) 計數（不用註冊），結果在 `/count/`（沒有連結、不會被搜尋引擎收錄）。計數器 6 個月沒人造訪會過期。
