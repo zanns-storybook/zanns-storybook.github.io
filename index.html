@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>楓星故事書小幫手</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#202124;--muted:#5f6368;--line:#e0e3e7;--panel:#f8f9fa;--accent:#1a73e8;--mark:#fde68a;--me:#e8f0fe}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1f1f;--fg:#e8eaed;--muted:#9aa0a6;--line:#3c4043;--panel:#28292c;--accent:#8ab4f8;--mark:#7c5e10;--me:#203047}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;min-height:100vh}
+header{padding:16px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0;font-weight:600}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:16px 16px 140px}
+.msg{margin:14px 0;display:flex}
+.msg.me{justify-content:flex-end}
+.bubble{max-width:100%;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.me .bubble{background:var(--me);border-color:transparent;max-width:85%}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:4px}
+.crumb b{color:var(--fg);font-weight:600}
+.body{white-space:pre-wrap;word-break:break-word}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.src{font-size:12px;margin-top:6px}
+a{color:var(--accent)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--muted);font-size:13px}
+.more{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+.hint{color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:13px;padding:4px 12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+form{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px}
+.bar{max-width:760px;margin:0 auto;display:flex;gap:8px}
+#q{flex:1;font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--fg)}
+#go{font:inherit;padding:0 18px;border:0;border-radius:22px;background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){#go{color:#202124}}
+.foot{max-width:760px;margin:6px auto 0;font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>楓星故事書小幫手</h1>
+  <p>用中文問攻略裡的問題，打錯字（同音字）也找得到。答案直接從攻略文件裡找出來。</p>
+</header>
+<main id="chat">
+  <div class="msg"><div class="bubble">
+    嗨！直接打問題或關鍵字就好，例如：
+    <div class="chips" id="examples"></div>
+    <div class="hint" style="margin-top:8px">小提醒：攻略裡很多內容是圖片，圖片裡的字搜不到。找不到時可以點下面的攻略連結用 Ctrl+F 再找找。</div>
+  </div></div>
+</main>
+<form id="f" autocomplete="off">
+  <div class="bar">
+    <input id="q" placeholder="例如：阿修蕾在哪？" enterkeyhint="search">
+    <button id="go" type="submit">問</button>
+  </div>
+  <div class="foot" id="foot">載入攻略中…</div>
+</form>
+<script src="vendor/pinyin-pro.js"></script>
+<script src="search.js"></script>
+<script>
+(async function(){
+  const $ = (s) => document.querySelector(s);
+  const chat = $('#chat');
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let index = null, sources = [];
+
+  const examples = ['有人知道阿修雷在哪嗎 進去沒看到npc', '不倒翁能手5在哪', '玩具鼓去哪打', '奈米的便當'];
+  for (const e of examples) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = e;
+    b.onclick = () => ask(e);
+    $('#examples').appendChild(b);
+  }
+
+  try {
+    const bust = '?v=' + Date.now().toString(36).slice(0, -4); // 大約每半小時換一次，避免讀到舊快取
+    const [guide, faq] = await Promise.all([
+      fetch('data/guide.json' + bust).then((r) => r.json()),
+      fetch('data/faq.json' + bust).then((r) => r.json()).catch(() => []),
+    ]);
+    sources = guide.sources || [];
+    const faqSecs = faq.map((f) => ({ doc: '常見問題', book: '常見問題', quest: f.title, text: f.text, url: f.url || '' }));
+    index = StorySearch.createIndex(faqSecs.concat(guide.sections), pinyinPro.pinyin);
+    const when = new Date(guide.updated).toLocaleString('zh-TW', { hour12: false });
+    $('#foot').innerHTML = `攻略共 ${guide.sections.length} 段，更新於 ${esc(when)}。來源：` +
+      sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('、');
+  } catch (e) {
+    $('#foot').textContent = '攻略載入失敗，請重新整理頁面。';
+  }
+
+  function render(sec, marks) {
+    const chars = Array.from(sec.text);
+    let html = '', open = false;
+    chars.forEach((c, i) => {
+      const m = marks.has(i);
+      if (m && !open) { html += '<mark>'; open = true; }
+      if (!m && open) { html += '</mark>'; open = false; }
+      html += esc(c);
+    });
+    if (open) html += '</mark>';
+    const crumb = [sec.book, sec.quest && sec.quest !== sec.text.split('\n')[0] ? sec.quest : '', sec.place ? '📍' + sec.place : ''].filter(Boolean)
+      .map((x) => `<b>${esc(x)}</b>`).join(' › ');
+    const src = sec.url ? `<div class="src">出處：<a href="${esc(sec.url)}" target="_blank" rel="noopener">${esc(sec.doc)}</a></div>` : '';
+    return (crumb ? `<div class="crumb">${crumb}</div>` : '') + `<div class="body">${html}</div>` + src;
+  }
+
+  function add(cls, html) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + cls;
+    d.innerHTML = `<div class="bubble">${html}</div>`;
+    chat.appendChild(d);
+    d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function ask(q) {
+    q = q.trim();
+    if (!q) return;
+    add('me', esc(q));
+    if (!index) { add('', '攻略還在載入，請稍等一下再問。'); return; }
+    const { cleaned, results } = StorySearch.search(index, q, 6);
+    if (!results.length) {
+      add('', `找不到跟「${esc(cleaned || q)}」有關的段落。可能寫在攻略的圖片裡，試試換個說法，或打開攻略用 Ctrl+F 找找：<br>` +
+        sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('<br>'));
+      return;
+    }
+    const [top, ...rest] = results;
+    let html = `<div class="hint">最相關的段落：</div>` + render(top.sec, top.marks);
+    if (rest.length) {
+      html += `<details><summary>其他可能相關（${rest.length}）</summary>` +
+        rest.map((r) => `<div class="more">${render(r.sec, r.marks)}</div>`).join('') + '</details>';
+    }
+    add('', html);
+  }
+
+  $('#f').addEventListener('submit', (e) => { e.preventDefault(); ask($('#q').value); $('#q').value = ''; });
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) ask(q0);
+})();
+</script>
+</body>
+</html>
