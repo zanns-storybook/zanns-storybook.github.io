@@ -115,6 +115,10 @@ async function main() {
     }
   } else {
     let failed = 0;
+    let previous = [];
+    try {
+      previous = JSON.parse(fs.readFileSync(path.join(root, 'data/guide.json'), 'utf8')).sections || [];
+    } catch {}
     for (const src of sources) {
       try {
         const secs = splitDoc(await fetchText(src.id), src);
@@ -122,7 +126,10 @@ async function main() {
         all = all.concat(secs);
       } catch (e) {
         failed++;
-        report.push(`${src.name}: 失敗 ${e.message}`);
+        // 抓不到時沿用上一次的資料，避免網頁上這份攻略整個消失
+        const prev = previous.filter((s) => s.doc === src.name);
+        report.push(`${src.name}: 失敗 ${e.message}（沿用舊資料 ${prev.length} 段）`);
+        all = all.concat(prev);
       }
     }
     if (failed === sources.length) {
