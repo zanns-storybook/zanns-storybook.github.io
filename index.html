@@ -111,7 +111,7 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
       fetch('data/faq.json' + bust).then((r) => r.json()).catch(() => []),
     ]);
     sources = guide.sources || [];
-    const faqSecs = faq.map((f) => ({ doc: '常見問題', book: '常見問題', quest: f.title, text: f.text, url: f.url || '' }));
+    const faqSecs = faq.map((f) => ({ doc: '常見問題', book: '常見問題', quest: f.title, text: f.text, url: f.url || '', link: f.link || '' }));
     index = StorySearch.createIndex(faqSecs.concat(guide.sections), pinyinPro.pinyin);
     const when = new Date(guide.updated).toLocaleString('zh-TW', { hour12: false });
     $('#foot').innerHTML = `攻略共 ${guide.sections.length} 段，更新於 ${esc(when)}。來源：` +
@@ -151,7 +151,8 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
     if (open) html += '</mark>';
     const crumb = [sec.book, sec.quest && sec.quest !== sec.text.split('\n')[0] ? sec.quest : '', sec.place ? '📍' + sec.place : ''].filter(Boolean)
       .map((x) => `<b>${esc(x)}</b>`).join(' › ');
-    const src = sec.url ? `<div class="src">出處：<a href="${esc(sec.url)}" target="_blank" rel="noopener">${esc(sec.doc)}</a></div>` : '';
+    const href = sec.link || sec.url;
+    const src = href ? `<div class="src">📖 <a href="${esc(href)}" target="_blank" rel="noopener">${sec.link && sec.link.includes('tab=') ? '打開這個任務的攻略' : '打開攻略'}</a>（${esc(sec.doc)}）</div>` : '';
     return (crumb ? `<div class="crumb">${crumb}</div>` : '') + `<div class="body">${html}</div>` + src;
   }
 

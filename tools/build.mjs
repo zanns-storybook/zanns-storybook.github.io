@@ -90,6 +90,32 @@ export function splitDoc(text, src) {
   });
 }
 
+let anchors = {};
+try {
+  anchors = JSON.parse(fs.readFileSync(path.join(root, 'data/anchors.json'), 'utf8'));
+} catch {}
+const keyOf = (s) => s.normalize('NFKC').replace(/\s+/g, '').slice(0, 40);
+
+// 用段落每一行投票，找出它在 Google Doc 的哪個分頁，產生直接連到該任務的網址
+function linkFor(sec, docId) {
+  const map = anchors[docId];
+  if (!map || !sec.url) return sec.url;
+  const votes = new Map();
+  const lines = sec.text.split('\n');
+  lines.forEach((line, i) => {
+    const tabs = map[keyOf(line)];
+    if (!tabs) return;
+    const w = (i === 0 ? 3 : 1) / tabs.length; // 第一行最重要；到處都有的行權重低
+    for (const t of tabs) votes.set(t, (votes.get(t) || 0) + w);
+  });
+  if (sec.quest) for (const t of map[keyOf(sec.quest)] || []) votes.set(t, (votes.get(t) || 0) + 0.5);
+  let best = '', score = 0;
+  for (const [t, v] of votes) if (v > score) { best = t; score = v; }
+  if (!best) return sec.url;
+  const [tab, hash] = best.split('#');
+  return `https://docs.google.com/document/d/${docId}/edit?tab=${tab}${hash ? '#' + hash : ''}`;
+}
+
 async function fetchText(docId) {
   const url = `https://docs.google.com/document/d/${docId}/export?format=txt`;
   const res = await fetch(url, { redirect: 'follow' });
@@ -136,6 +162,10 @@ async function main() {
       console.error(report.join('\n'));
       process.exit(1); // 全部失敗就不要覆蓋舊資料
     }
+  }
+  for (const sec of all) {
+    const src = sources.find((s) => s.name === sec.doc);
+    if (src) sec.link = linkFor(sec, src.id);
   }
   const out = {
     updated: new Date().toISOString(),

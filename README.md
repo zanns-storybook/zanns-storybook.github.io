@@ -9,3 +9,4 @@
 - `tools/test.cjs`：錯字搜尋測試，`node tools/test.cjs`。
 - 網址加 `?q=問題` 可以直接帶問題，例如 `?q=阿修蕾在哪`，方便貼到群組。
 - `vendor/pinyin-pro.js`：拼音函式庫 pinyin-pro（MIT 授權）。
+- `data/anchors.json`：每一行在 Google Doc 哪個分頁，讓答案能直接連到「該任務」的分頁。由 `tools/anchors.mjs` 從 Docs API 的 JSON 產生；攻略新增分頁後要重跑（沒對到的會連到文件開頭）。
