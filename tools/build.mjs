@@ -158,9 +158,13 @@ async function main() {
         all = all.concat(prev);
       }
     }
+    if (failed) {
+      // 抓不到時只發警告，不讓整個工作失敗（不然每 6 小時寄一次失敗通知）
+      console.log(`::warning::有 ${failed} 份攻略抓不到，沿用舊資料。請確認文件允許檢視者下載。`);
+    }
     if (failed === sources.length) {
-      console.error(report.join('\n'));
-      process.exit(1); // 全部失敗就不要覆蓋舊資料
+      console.log(report.join('\n'));
+      return; // 全部失敗就不要動舊資料
     }
   }
   for (const sec of all) {
