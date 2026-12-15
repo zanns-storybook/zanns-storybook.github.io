@@ -132,7 +132,7 @@ form{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 12px;background:li
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let index = null, sources = [];
 
-  const examples = ['有人知道阿修蕾在哪嗎', '弓手村的赫麗娜的料理食譜，最後一個任務「保管箱的鑰匙」要怎麼接取呢？', '陷入危機的格雷'];
+  const examples = ['有人知道阿修蕾在哪嗎', '弓手村的赫麗娜的料理食譜，最後一個任務「保管箱的鑰匙」要怎麼接取呢？', '陷入危機的格雷', '馬加提雅城  線索這一環怎麼完成啊'];
   for (const e of examples) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = e;
